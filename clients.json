@@ -1,10 +1,14 @@
 {
-  "client_a": {
-    "name": "Acme Corp",
-    "domains": ["acme.com"]
+  "unhr": {
+    "name": "UNHR",
+    "domains": [
+      "gmail.com"
+    ]
   },
-  "client_b": {
-    "name": "Globex Inc",
-    "domains": ["globex.com"]
+  "ppi": {
+    "name": "Paritosh Pathak International LLP",
+    "domains": [
+      "yahoo.com"
+    ]
   }
 }
