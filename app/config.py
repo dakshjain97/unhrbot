@@ -7,8 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
 
-    # Anthropic
-    anthropic_api_key: str
+    # Groq
+    groq_api_key: str
 
     # SMTP
     smtp_host: str = "smtp.gmail.com"
@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     documents_dir: Path = BASE_DIR / "documents"
     chroma_db_dir: Path = BASE_DIR / "chroma_db"
 
-    # Claude model
-    claude_model: str = "claude-sonnet-4-6"
+    # Groq model — llama-3.3-70b is the most capable free model on Groq
+    groq_model: str = "llama-3.3-70b-versatile"
 
 
 settings = Settings()
