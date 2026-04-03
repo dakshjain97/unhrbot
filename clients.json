@@ -1,0 +1,10 @@
+{
+  "client_a": {
+    "name": "Acme Corp",
+    "domains": ["acme.com"]
+  },
+  "client_b": {
+    "name": "Globex Inc",
+    "domains": ["globex.com"]
+  }
+}
