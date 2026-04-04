@@ -5,7 +5,7 @@ from app.chat_engine import ask
 
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="HR Assistant",
+    page_title="unHR Bot",
     page_icon="💼",
     layout="centered",
 )
@@ -36,7 +36,7 @@ def _logout():
 
 # ── Login page ────────────────────────────────────────────────────────────────
 def render_login():
-    st.title("💼 HR Assistant")
+    st.title("💼 unHR Bot")
     st.caption("Sign in with your company email to get started.")
     st.divider()
 
@@ -88,7 +88,7 @@ def render_chat():
     # Header
     col1, col2 = st.columns([5, 1])
     with col1:
-        st.title("💼 HR Assistant")
+        st.title("💼 unHR Bot")
         st.caption(f"Logged in as **{st.session_state.email}** · {st.session_state.client_name}")
     with col2:
         st.write("")
