@@ -3,7 +3,12 @@
     "name": "UNHR",
     "domains": [
       "gmail.com"
-    ]
+    ],
+    "hrms": {
+      "provider": "zoho_people",
+      "client_id": "1000.GHWZI4L45RDOB7J7IP8BUL8PRM308D",
+      "base_url": "https://people.zoho.in/people/api"
+    }
   },
   "ppi": {
     "name": "Paritosh Pathak International LLP",

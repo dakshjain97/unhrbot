@@ -2,6 +2,7 @@ import streamlit as st
 
 from app.auth import send_otp, verify_otp
 from app.chat_engine import ask
+from app.clients import get_hrms_config
 
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -18,7 +19,8 @@ def _init_state():
         "client_id": None,
         "client_name": None,
         "otp_sent": False,
-        "messages": [],          # {role: user|assistant, content: str}
+        "messages": [],          # {role: user|assistant, content: str} — for display
+        "conversation_history": [],  # full message exchange including tool calls — for LLM
     }
     for key, val in defaults.items():
         if key not in st.session_state:
@@ -29,7 +31,7 @@ _init_state()
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def _logout():
-    for key in ["authenticated", "email", "client_id", "client_name", "otp_sent", "messages"]:
+    for key in ["authenticated", "email", "client_id", "client_name", "otp_sent", "messages", "conversation_history"]:
         del st.session_state[key]
     st.rerun()
 
@@ -122,11 +124,9 @@ def render_chat():
                     query=query,
                     client_id=st.session_state.client_id,
                     client_name=st.session_state.client_name,
-                    # Pass only role+content pairs (strip sources metadata before sending to LLM)
-                    conversation_history=[
-                        {"role": m["role"], "content": m["content"]}
-                        for m in st.session_state.messages[:-1]  # exclude current question, already in ask()
-                    ],
+                    conversation_history=st.session_state.conversation_history,
+                    employee_email=st.session_state.email,
+                    hrms_config=get_hrms_config(st.session_state.client_id),
                 )
             st.markdown(result["answer"])
             if result["sources"]:
@@ -140,6 +140,8 @@ def render_chat():
             "content": result["answer"],
             "sources": result["sources"],
         })
+        # Store full message exchange (incl. tool calls) for LLM history
+        st.session_state.conversation_history = result["history"]
 
 
 # ── Router ────────────────────────────────────────────────────────────────────
