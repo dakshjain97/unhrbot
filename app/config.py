@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     chroma_db_dir: Path = BASE_DIR / "chroma_db"
 
     # Groq model — llama-3.3-70b is the most capable free model on Groq
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
 
 
 settings = Settings()
