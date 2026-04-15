@@ -7,3 +7,6 @@ venv/
 *.egg-info/
 plan/
 documents/
+.claude/
+.pytest_cache/
+forms/
