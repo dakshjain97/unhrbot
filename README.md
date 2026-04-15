@@ -12,10 +12,6 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure environment
-```bash
-cp .env.example .env
-```
-
 Edit `.env` and fill in:
 
 | Key | Description |
@@ -138,6 +134,63 @@ No re-ingestion needed — this only affects authentication routing.
 
 ---
 
+## HRMS Leave Balance Tool (Zoho People)
+
+The chatbot now supports tool-based leave balance checks through Zoho People.
+
+When an employee asks a leave-balance question (for example, "How many leaves do I have?"), the assistant can:
+
+1. Trigger the `get_leave_balance` tool call.
+2. Fetch live leave data from Zoho People using the authenticated employee email.
+3. Return a natural-language answer based on the tool response.
+
+If HRMS is not configured for a client, tool calls are skipped and the chatbot falls back to document-only answers.
+
+### Configure Zoho People for a Client
+
+Add an `hrms` block inside that client in `clients.json`:
+
+```json
+"unhr": {
+  "name": "UNHR",
+  "domains": ["gmail.com"],
+  "hrms": {
+    "provider": "zoho_people",
+    "client_id": "YOUR_ZOHO_OAUTH_CLIENT_ID",
+    "base_url": "https://people.zoho.in/people/api"
+  }
+}
+```
+
+Then set these environment variables in your `.env` (replace `UNHR` with your `client_id` uppercased):
+
+```bash
+UNHR_ZOHO_CLIENT_SECRET=your_zoho_client_secret
+UNHR_ZOHO_REFRESH_TOKEN=your_zoho_refresh_token
+```
+
+Required naming pattern for secrets:
+
+- `<CLIENT_ID_UPPER>_ZOHO_CLIENT_SECRET`
+- `<CLIENT_ID_UPPER>_ZOHO_REFRESH_TOKEN`
+
+### How It Works Internally
+
+- Tool definitions are attached only when `hrms_config` exists for the current client.
+- The assistant can request `get_leave_balance` in a tool-call step.
+- The app executes the HRMS adapter and appends a `tool` message with the JSON result.
+- A second LLM call converts that tool output into the final user-facing answer.
+
+### Validate HRMS Integration
+
+Run:
+
+```bash
+pytest tests/test_hrms.py -v
+```
+
+---
+
 ## Running Smoke Tests
 
 ### Test the RAG pipeline
@@ -167,6 +220,10 @@ unhrbot/
 │   ├── clients.py          ← Email domain → client_id resolution
 │   ├── config.py           ← Settings loaded from .env
 │   ├── embedder.py         ← Sentence-transformer embeddings
+│   ├── hrms/
+│   │   ├── base.py         ← HRMS adapter interface
+│   │   ├── registry.py     ← Provider registry/factory
+│   │   └── zoho_people.py  ← Zoho People leave balance integration
 │   ├── ingestion.py        ← PDF parsing, chunking, ChromaDB storage
 │   └── retriever.py        ← ChromaDB search filtered by client
 │
@@ -178,5 +235,6 @@ unhrbot/
 │
 └── tests/
     ├── test_rag.py          ← RAG pipeline smoke test
-    └── test_auth.py         ← OTP auth smoke test
+    ├── test_auth.py         ← OTP auth smoke test
+    └── test_hrms.py         ← HRMS + tool-call integration tests
 ```
